@@ -47,6 +47,17 @@ add_executable(textureMapping
     OpenGLTriangle.h    
 )
 
+add_executable(goldLevel
+    test_goldLevel.cpp
+    ISceneLoader.h
+    SceneLoader.h 
+    SceneParser_JSON.cpp 
+    SceneParser_JSON.h    
+    GLSL.cpp GLSL.h
+    OpenGLCamera.h
+    OpenGLTriangle.h    
+)
+
 target_link_libraries (glfwExample PRIVATE GLEW::GLEW)
 target_link_libraries (glfwExample PRIVATE glfw)
 
@@ -176,3 +187,20 @@ endif()
 target_link_libraries (textureMapping PRIVATE PNG::PNG)
 target_link_libraries (textureMapping PRIVATE ZLIB::ZLIB)
 
+
+target_link_libraries (goldLevel PRIVATE GLEW::GLEW)
+target_link_libraries (goldLevel PRIVATE glfw)
+
+if(APPLE)
+    target_link_libraries(goldLevel PRIVATE
+        "-framework OpenGL"
+        "-framework Cocoa"
+        "-framework IOKit"
+        "-framework CoreVideo"
+    )
+else()
+    target_link_libraries(goldLevel PRIVATE OpenGL::GL)
+endif()
+
+target_link_libraries (goldLevel PRIVATE PNG::PNG)
+target_link_libraries (goldLevel PRIVATE ZLIB::ZLIB)
