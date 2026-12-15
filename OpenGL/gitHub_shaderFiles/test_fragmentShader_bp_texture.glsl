@@ -26,7 +26,6 @@ uniform vec3 Ia;
 uniform vec3 ka, kd, ks;
 uniform float phongExp;
 
-// Each light samples its own layer of the depth texture array.
 float calculateShadow(int i, float nDotLight)
 {
     if (!receiveShadows) return 0.0;
@@ -57,10 +56,9 @@ void main(void)
                         tCoord * textureScale).rgb;
     }
 
-    // Ambient contribution (only calculated once)
+    // Ambient contribution
     vec3 color = ka * Ia * texel;
 
-    // Calculate contribution from each light
     for (int i = 0; i < numLights; i++)
     {
         // Transform light into camera space
@@ -74,9 +72,7 @@ void main(void)
 
         vec3 l = normalize(lightVector);
 
-        float attenuation = 1.0 /
-            (1.0 + 0.01 * distance
-                + 0.0001 * distance * distance);
+        float attenuation = 1.0 / (1.0 + 0.01 * distance + 0.0001 * distance * distance);
 
 
         float nDotLight = dot(surfaceNormal, l);
@@ -99,12 +95,11 @@ void main(void)
                     0.0, dot(surfaceNormal, h)
                 );
 
-                // Specular contribution
+                // Specular 
                 specular = ks * pow(nDotH, phongExp);
             }
 
             // Add this light's contribution
-            // color += (diffuse + specular) * lightIntensity[i];
             float shadow = calculateShadow(i, nDotLight);
             color += (1.0 - shadow) * (diffuse + specular) * lightIntensity[i] * attenuation;
         }
