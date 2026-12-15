@@ -203,7 +203,6 @@ glm::vec2 vector2(const json& j) {
     return v;
 }
 
-// Resolve image paths relative to the scene JSON file.
 std::string texturePath(const std::string& scene, const std::string& image) {
     if (image.empty() || image[0] == '/' || image[0] == '\\' ||
         (image.size() > 1 && image[1] == ':')) return image;
@@ -240,7 +239,6 @@ GLuint loadTexture(const std::string& filename, bool spherical = false) {
     return id;
 }
 
-// Project onto the dominant plane; adjacent coplanar triangles share UVs.
 glm::vec2 planarUV(const glm::vec3& v, const glm::vec3& n) {
     glm::vec3 a = glm::abs(n);
     if (a.y >= a.x && a.y >= a.z) return glm::vec2(v.x, -v.z);
@@ -570,7 +568,7 @@ int main(int argc, char* argv[])
         );
     }
 
-    // One depth texture array, one layer per light, and one reusable FBO.
+    // One depth texture array
     const GLsizei SHADOW_WIDTH = 4096; // 2048
     const GLsizei SHADOW_HEIGHT = 4096; // 2048
     GLuint shadowFBO = 0, shadowMaps = 0;
@@ -600,8 +598,7 @@ int main(int argc, char* argv[])
     glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
     glActiveTexture(GL_TEXTURE0);
 
-    // Aim each stadium light at the center of the field. The light is static,
-    // so these matrices can be calculated once, outside the rendering loop.
+
     std::vector<glm::mat4> lightSpaceMatrices(numLights);
     const glm::mat4 lightProjection = glm::perspective(
         glm::radians(120.0f), float(SHADOW_WIDTH) / float(SHADOW_HEIGHT),
@@ -617,7 +614,6 @@ int main(int argc, char* argv[])
         lightSpaceMatrices[i] = lightProjection * glm::lookAt(position, target, up);
     }
 
-    // The sky and decorative lamp spheres should not block the stadium lights.
     auto sphereCastsShadow = [](const Sphere& sphere) {
         return sphere.name != "sky" && sphere.name.find("lamp") == std::string::npos;
     };
@@ -879,8 +875,7 @@ int main(int argc, char* argv[])
             continue;
         }
 
-        // PASS 1: render one depth layer from each light's perspective.
-        // Unbind the array from its sampling unit before rendering into it.
+        // PASS 1: render one depth layer from each light's perspective
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
         glActiveTexture(GL_TEXTURE0);
@@ -937,7 +932,7 @@ int main(int argc, char* argv[])
             glBindFramebuffer(GL_FRAMEBUFFER, 0);
         }
 
-        // PASS 2: render the camera view using all light depth layers.
+        // PASS 2: render the camera view using all light depth layers
         glViewport(0, 0, fbWidth, fbHeight);
 
         const glm::mat4 projection = camera.getProjectionMatrix(fbWidth, fbHeight);
